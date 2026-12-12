@@ -1,0 +1,24 @@
+{
+  "dataset": "tmdb",
+  "source_system": "Amazon S3 (bucket movies-source, JSON Lines)",
+  "load_date": "2026-12-12",
+  "extract_started_at": "2026-12-12T03:25:50+00:00",
+  "extract_finished_at": "2026-12-12T03:25:50+00:00",
+  "s3_prefix": "s3://lake/raw/tmdb/2026-12-12/",
+  "format": "jsonl (one JSON document per line)",
+  "transformation": "none (byte-for-byte export of the source)",
+  "files": [
+    {
+      "file": "movies.jsonl",
+      "s3_key": "s3://lake/raw/tmdb/2026-12-12/movies.jsonl",
+      "bytes": 14895212,
+      "sha256": "f61c7447880e5969e34ca84cac0fa0ac51c22ba7a74674692c012c5f9a1258db",
+      "source_object": "s3://movies-source/tmdb/movies.jsonl",
+      "rows": 9620,
+      "baseline_rows": 9620,
+      "matches_baseline": true
+    }
+  ],
+  "total_rows": 9620,
+  "all_counts_match_baseline": true
+}

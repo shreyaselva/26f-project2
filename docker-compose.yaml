@@ -96,5 +96,24 @@ services:
       # Read from .env in the project folder.
       - TMDB_API_TOKEN=${TMDB_API_TOKEN:-}
 
+  # Step 3: extracts each source unchanged into s3://lake/raw/<dataset>/<date>/
+  # with a manifest.json, then exits. Runs after bootstrap finishes successfully.
+  extract:
+    build: extract/
+    container_name: extract
+    networks:
+      lakehouse_net:
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    volumes:
+      - ./docs:/docs
+    environment:
+      - AWS_ACCESS_KEY_ID=000000000000
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://floci:4566
+
 networks:
   lakehouse_net:

@@ -1,0 +1,54 @@
+{
+  "dataset": "movielens",
+  "source_system": "Amazon RDS for PostgreSQL (instance movies-db, database movielens)",
+  "load_date": "2026-12-12",
+  "extract_started_at": "2026-12-12T03:25:50+00:00",
+  "extract_finished_at": "2026-12-12T03:25:50+00:00",
+  "s3_prefix": "s3://lake/raw/movielens/2026-12-12/",
+  "format": "csv (header row)",
+  "transformation": "none (byte-for-byte export of the source)",
+  "files": [
+    {
+      "file": "movies.csv",
+      "s3_key": "s3://lake/raw/movielens/2026-12-12/movies.csv",
+      "bytes": 484689,
+      "sha256": "882a5d3345591ba0d6135056d143346581a433fba63b8efc1a96c509878fe228",
+      "source_table": "movielens.public.movies",
+      "rows": 9742,
+      "baseline_rows": 9742,
+      "matches_baseline": true
+    },
+    {
+      "file": "ratings.csv",
+      "s3_key": "s3://lake/raw/movielens/2026-12-12/ratings.csv",
+      "bytes": 2382887,
+      "sha256": "cb92272352cfaf6be8d06e2ebdcbe25723f0174a52690c5774bfc4da9bfc15c7",
+      "source_table": "movielens.public.ratings",
+      "rows": 100836,
+      "baseline_rows": 100836,
+      "matches_baseline": true
+    },
+    {
+      "file": "tags.csv",
+      "s3_key": "s3://lake/raw/movielens/2026-12-12/tags.csv",
+      "bytes": 114978,
+      "sha256": "affa42472228fe7ad037594fd2f130b06532e4748d95ae2e7852c76dbabaab24",
+      "source_table": "movielens.public.tags",
+      "rows": 3683,
+      "baseline_rows": 3683,
+      "matches_baseline": true
+    },
+    {
+      "file": "links.csv",
+      "s3_key": "s3://lake/raw/movielens/2026-12-12/links.csv",
+      "bytes": 188239,
+      "sha256": "782f67ef89784a66a1c3cfa059149e4ce647517d35d757c5bbd65160bf3a67f4",
+      "source_table": "movielens.public.links",
+      "rows": 9742,
+      "baseline_rows": 9742,
+      "matches_baseline": true
+    }
+  ],
+  "total_rows": 124003,
+  "all_counts_match_baseline": true
+}
