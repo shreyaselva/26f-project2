@@ -10,7 +10,7 @@
 ### Third dataset
 - **Source:** Wikidata Query Service (Wikimedia Foundation)
 - **Name:** Wikidata film entities: awards received (P166), cast members (P161)
-- **Join key:** IMDb ID (P345) to MovieLens `links.imdbId`. MovieLens stores imdbId as a number with the leading zeros dropped, so it is rebuilt as 'tt' + a zero-padded 7-digit string.
+- **Join key:** IMDb ID (P345) to MovieLens `links.imdbId`. MovieLens stores imdbId as 7 digits without the `tt` prefix (e.g. `0114709`), so it is normalized to `tt0114709` (read as text so leading zeros survive; zero-padded if shorter).
 
 ## Business Questions
 1. **Do higher-budget films earn higher ratings and more awards?** Grouping films by budget tier (TMDB budget), how do average MovieLens ratings and award wins (Wikidata) change?
@@ -25,16 +25,18 @@
 
 **Medallion layers**
 - Bronze: raw extracts at `s3://lake/raw/<dataset>/<YYYY-MM-DD>/` + `manifest.json` (source system, extract time, file names, row counts). Python (boto3 + psycopg). Re-runs on the same day are safe: the day's prefix is deleted before writing.
-- Silver: cleaned Iceberg tables in Glue database `silver` (Spark). Explicit schemas; TMDB genres and Wikidata awards/cast exploded into child tables (`movie_genres`, `movie_awards`, `movie_cast`); join keys normalized (trim, case, zero-pad imdbId); duplicates removed and counted.
-- Gold: curated Iceberg tables in Glue database `gold` (Spark): `movie_performance` (one row per movie: budget, revenue, budget tier, average rating, number of ratings, award wins, cast size) and `budget_tier_summary` (one row per budget tier).
+- Silver: cleaned Iceberg tables in Glue database `silver` (Spark). Explicit schemas; arrays exploded into child tables (`ml_movie_genres`, `tmdb_genres`, `tmdb_production_countries`, `tmdb_production_companies`, `wd_awards`, `wd_cast`); join keys normalized (trim, case, zero-pad imdbId); duplicates removed and counted.
+- Gold: curated Iceberg tables in Glue database `gold` (Spark): `movie_performance` (one row per movie: budget, revenue, budget tier, average rating, number of ratings, award wins, cast size) `budget_tier_summary` (one row per budget tier, Q1) and `cast_size_summary` (one row per cast-size bucket, Q2).
 
 **Serve:** Athena views over the gold tables, at least one per business question.
 
 **Orchestration:** `docker compose up` runs in order: floci -> bootstrap (download sources, load RDS + S3) -> extract to bronze -> Spark clean -> Spark curate -> validate -> Athena views.
 
 ## Known limitations
-- Wikidata usually lists only notable/top-billed cast, so "cast size" means notable cast members. TMDB's full credits count can be used as a cross-check.
+- Wikidata usually lists only notable/top-billed cast, so "cast size" means notable cast members, and famous films tend to have more cast listed.
+- Animated films list voice actors under P725, not cast member (P161), so most have no cast size and drop out of Q2.
+- Budgets and revenue are not adjusted for inflation.
 
 ## Responsible API use
-- TMDB: throttled to ~5 requests/second; every response saved locally and never fetched twice.
-- Wikidata: ~20 batched SPARQL queries (~500 IDs each) per property, with a descriptive User-Agent header.
+- TMDB: throttled to 8 requests/second (4 threads); every response, including 404s, saved locally and never fetched twice.
+- Wikidata: batched SPARQL queries (200 IMDb IDs each, split in half if a query times out) per property, cached locally, with a descriptive User-Agent header.

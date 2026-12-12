@@ -31,7 +31,7 @@ Join keys: tmdb_id = `862`, imdb_id = `tt0114709`
 
 | wikidata_id | imdb_id | label | awards | cast |
 |---|---|---|---|---|
-| Q171048 | tt0114709 | Q171048 | 7 | 0 |
+| Q171048 | tt0114709 | Toy Story | 7 | 0 |
 
 ### 2. Bronze (raw files in S3, unchanged)
 
@@ -59,7 +59,7 @@ Join keys: tmdb_id = `862`, imdb_id = `tt0114709`
 
 | wikidata_id | imdb_id | label | award_count | cast_count | is_primary |
 |---|---|---|---|---|---|
-| Q171048 | tt0114709 | Q171048 | 7 | 0 | True |
+| Q171048 | tt0114709 | Toy Story | 7 | 0 | True |
 
 `silver.wd_awards` (exploded child table, first 5):
 
@@ -107,7 +107,7 @@ Join keys: tmdb_id = `278`, imdb_id = `tt0111161`
 
 | wikidata_id | imdb_id | label | awards | cast |
 |---|---|---|---|---|
-| Q172241 | tt0111161 | Q172241 | 2 | 20 |
+| Q172241 | tt0111161 | The Shawshank Redemption | 2 | 20 |
 
 ### 2. Bronze (raw files in S3, unchanged)
 
@@ -135,7 +135,7 @@ Join keys: tmdb_id = `278`, imdb_id = `tt0111161`
 
 | wikidata_id | imdb_id | label | award_count | cast_count | is_primary |
 |---|---|---|---|---|---|
-| Q172241 | tt0111161 | Q172241 | 2 | 20 | True |
+| Q172241 | tt0111161 | The Shawshank Redemption | 2 | 20 | True |
 
 `silver.wd_awards` (exploded child table, first 5):
 

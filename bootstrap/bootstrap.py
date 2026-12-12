@@ -54,7 +54,8 @@ TMDB_WORKERS = 4
 TMDB_MAX_PER_SECOND = 8  # TMDB allows ~50/s; stay well under it
 
 WIKIDATA_URL = "https://query.wikidata.org/sparql"
-WIKIDATA_BATCH = 400
+WIKIDATA_BATCH = 200
+WIKIDATA_MIN_BATCH = 25  # a batch that keeps timing out is split in half down to this size
 # Wikidata's policy asks automated clients for a descriptive User-Agent.
 USER_AGENT = "DS4300-course-project/1.0 (educational ELT pipeline; python-requests)"
 
@@ -65,15 +66,17 @@ WIKIDATA_QUERIES = {
           VALUES ?imdb { %s }
           ?film wdt:P345 ?imdb .
           OPTIONAL { ?film wdt:P4947 ?tmdb . }
-          SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+          # Many film titles now live under Wikidata's multilingual "mul" label, not "en".
+          SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }
         }""",
-    # One row per award the film received (P166).
+    # One row per award the film received (P166). rdfs:label is much faster than
+    # the label SERVICE on large result sets.
     "awards": """
         SELECT ?film ?imdb ?award ?awardLabel WHERE {
           VALUES ?imdb { %s }
           ?film wdt:P345 ?imdb ;
                 wdt:P166 ?award .
-          SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+          OPTIONAL { ?award rdfs:label ?awardLabel . FILTER(LANG(?awardLabel) = "en") }
         }""",
     # One row per cast member (P161).
     "cast": """
@@ -81,7 +84,7 @@ WIKIDATA_QUERIES = {
           VALUES ?imdb { %s }
           ?film wdt:P345 ?imdb ;
                 wdt:P161 ?actor .
-          SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+          OPTIONAL { ?actor rdfs:label ?actorLabel . FILTER(LANG(?actorLabel) = "en") }
         }""",
 }
 
@@ -285,8 +288,12 @@ def load_tmdb(s3, tmdb_ids):
 
 
 # --- 3. Wikidata -> S3 -------------------------------------------------------------
-def run_sparql(session, query):
-    for attempt in range(5):
+class SparqlFailed(Exception):
+    pass
+
+
+def run_sparql(session, query, attempts=3):
+    for attempt in range(attempts):
         try:
             resp = session.post(WIKIDATA_URL, data={"query": query}, timeout=90)
         except requests.RequestException:
@@ -299,8 +306,30 @@ def run_sparql(session, query):
             time.sleep(5 * (attempt + 1))
             continue
         resp.raise_for_status()
-        return resp.json()["results"]["bindings"]
-    raise RuntimeError("Wikidata query failed after 5 attempts")
+        try:
+            return resp.json()["results"]["bindings"]
+        except ValueError:
+            # Wikidata stops a query at 60 s but still answers 200 with the JSON
+            # cut off part-way. Treat that as a timeout.
+            log("Wikidata response was cut off (query timeout); retrying")
+            time.sleep(5 * (attempt + 1))
+    raise SparqlFailed()
+
+
+def fetch_batch(session, name, template, batch):
+    """Run one query for a batch of IMDb IDs, splitting the batch in half if it keeps timing out."""
+    values = " ".join(f'"{i}"' for i in batch)
+    try:
+        return run_sparql(session, template % values)
+    except SparqlFailed:
+        if len(batch) <= WIKIDATA_MIN_BATCH:
+            raise RuntimeError(f"Wikidata '{name}' query failed even for {len(batch)} IDs")
+        half = len(batch) // 2
+        log(f"splitting a {len(batch)}-ID '{name}' batch in two")
+        time.sleep(1.5)
+        left = fetch_batch(session, name, template, batch[:half])
+        time.sleep(1.5)
+        return left + fetch_batch(session, name, template, batch[half:])
 
 
 def qid(uri):
@@ -318,12 +347,14 @@ def load_wikidata(s3, imdb_ids):
     fetched = 0
     for name, template in WIKIDATA_QUERIES.items():
         for n, batch in enumerate(batches):
-            path = cache_dir / f"{name}_{n:03d}.json"
+            # Batch size is in the file name, so changing it never mixes up cached batches.
+            path = cache_dir / f"{name}_b{WIKIDATA_BATCH}_{n:03d}.json"
             if not path.exists():
-                values = " ".join(f'"{i}"' for i in batch)
-                path.write_text(json.dumps(run_sparql(session, template % values)))
+                path.write_text(json.dumps(fetch_batch(session, name, template, batch)))
                 fetched += 1
                 time.sleep(1.5)  # be polite between queries
+                if fetched % 10 == 0:
+                    log(f"Wikidata progress: {fetched} queries run")
             rows[name].extend(json.loads(path.read_text()))
     log(f"Wikidata: ran {fetched} SPARQL queries ({len(batches) * len(WIKIDATA_QUERIES) - fetched} cached)")
 
