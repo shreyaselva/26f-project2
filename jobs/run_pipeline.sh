@@ -7,4 +7,7 @@ cd /home/iceberg/jobs
 echo "[transform] Step 4: clean raw -> silver"
 spark-submit clean.py
 
+echo "[transform] Step 5: join silver -> gold"
+spark-submit curate.py
+
 echo "[transform] done"

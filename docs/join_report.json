@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-12T06:19:02+00:00",
+  "row_counts": {
+    "silver.ml_movies": 9742,
+    "silver.ml_links": 9742,
+    "silver.tmdb_movies": 9620,
+    "silver.wd_films (primary rows)": 9653
+  },
+  "failed_joins": {
+    "MovieLens -> TMDB": {
+      "movielens_links_with_no_tmdb_id": 8,
+      "movielens_tmdb_ids_not_found_in_tmdb": 113,
+      "hypothesis": "MovieLens has no tmdbId for a few movies; others were deleted or merged on TMDB since MovieLens was published (the API returned 404, or redirected a merged ID to a different movie ID)."
+    },
+    "TMDB -> MovieLens": {
+      "tmdb_movies_not_matched_to_movielens": 0,
+      "hypothesis": "We requested only MovieLens tmdbIds, so these are merged IDs: TMDB answered with the surviving movie, whose ID differs from the one MovieLens stores."
+    },
+    "MovieLens -> Wikidata": {
+      "movielens_imdb_ids_not_found_in_wikidata": 89,
+      "hypothesis": "Wikidata is crowd-sourced: obscure films have no item, or their item lacks an IMDb ID (P345); some IMDb IDs were also merged/redirected on IMDb and Wikidata stores the new one."
+    },
+    "Wikidata -> MovieLens": {
+      "wikidata_items_not_matched_to_movielens": 0,
+      "hypothesis": "Should be ~0, since Wikidata was queried with MovieLens IMDb IDs; any rows here would come from key normalization differences."
+    },
+    "MovieLens internal": {
+      "movies_without_links_row": 0,
+      "movies_without_any_rating": 18
+    }
+  },
+  "cross_checks": {
+    "tmdb_imdb_id_differs_from_movielens_imdb_id": 25,
+    "wikidata_tmdb_id_differs_from_movielens_tmdb_id": 39,
+    "note": "Rows where two sources disagree about the same movie's ID; usually merged/re-issued IDs."
+  },
+  "curated_tables": {
+    "gold.movie_performance": {
+      "rows": 9742,
+      "row_means": "one MovieLens movie with its MovieLens rating stats, TMDB budget/revenue, and Wikidata awards and cast size"
+    },
+    "gold.budget_tier_summary": {
+      "rows": 5,
+      "row_means": "one budget tier (TMDB budget) with average MovieLens rating and Wikidata award statistics"
+    },
+    "gold.cast_size_summary": {
+      "rows": 4,
+      "row_means": "one cast-size bucket (Wikidata cast members) with TMDB revenue and MovieLens audience statistics"
+    }
+  },
+  "movies_in_all_three_sources": 9548
+}
