@@ -10,4 +10,7 @@ spark-submit clean.py
 echo "[transform] Step 5: join silver -> gold"
 spark-submit curate.py
 
+echo "[transform] Step 6: validate"
+spark-submit validate.py
+
 echo "[transform] done"

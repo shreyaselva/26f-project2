@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T06:19:02+00:00",
+  "generated_at": "2026-12-12T06:23:21+00:00",
   "row_counts": {
     "silver.ml_movies": 9742,
     "silver.ml_links": 9742,
@@ -10,11 +10,11 @@
     "MovieLens -> TMDB": {
       "movielens_links_with_no_tmdb_id": 8,
       "movielens_tmdb_ids_not_found_in_tmdb": 113,
-      "hypothesis": "MovieLens has no tmdbId for a few movies; others were deleted or merged on TMDB since MovieLens was published (the API returned 404, or redirected a merged ID to a different movie ID)."
+      "hypothesis": "MovieLens has no tmdbId for 8 movies; the other misses are movies deleted or merged on TMDB since MovieLens was published (the API returned 404)."
     },
     "TMDB -> MovieLens": {
       "tmdb_movies_not_matched_to_movielens": 0,
-      "hypothesis": "We requested only MovieLens tmdbIds, so these are merged IDs: TMDB answered with the surviving movie, whose ID differs from the one MovieLens stores."
+      "hypothesis": "Expected 0: TMDB was queried only with MovieLens tmdbIds, and merged/deleted IDs came back as 404 (counted above) rather than as a different movie."
     },
     "MovieLens -> Wikidata": {
       "movielens_imdb_ids_not_found_in_wikidata": 89,

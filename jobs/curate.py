@@ -88,14 +88,13 @@ def main():
             "MovieLens -> TMDB": {
                 "movielens_links_with_no_tmdb_id": ml_no_tmdb_id,
                 "movielens_tmdb_ids_not_found_in_tmdb": ml_tmdb_not_found,
-                "hypothesis": "MovieLens has no tmdbId for a few movies; others were deleted or merged on TMDB "
-                              "since MovieLens was published (the API returned 404, or redirected a merged ID to "
-                              "a different movie ID).",
+                "hypothesis": "MovieLens has no tmdbId for 8 movies; the other misses are movies deleted or merged "
+                              "on TMDB since MovieLens was published (the API returned 404).",
             },
             "TMDB -> MovieLens": {
                 "tmdb_movies_not_matched_to_movielens": tmdb_not_in_ml,
-                "hypothesis": "We requested only MovieLens tmdbIds, so these are merged IDs: TMDB answered with the "
-                              "surviving movie, whose ID differs from the one MovieLens stores.",
+                "hypothesis": "Expected 0: TMDB was queried only with MovieLens tmdbIds, and merged/deleted IDs "
+                              "came back as 404 (counted above) rather than as a different movie.",
             },
             "MovieLens -> Wikidata": {
                 "movielens_imdb_ids_not_found_in_wikidata": ml_imdb_not_in_wd,

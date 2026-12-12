@@ -1,0 +1,167 @@
+{
+  "generated_at": "2026-12-12T06:23:25+00:00",
+  "row_counts": {
+    "source_raw_silver": [
+      {
+        "dataset": "MovieLens movies",
+        "source_system": 9742,
+        "raw_bronze": 9742,
+        "silver_table": "silver.ml_movies",
+        "silver": 9742,
+        "raw_to_silver_difference": 0,
+        "explanation": "No change: no duplicate movie_ids (10 same-title movies are flagged, not removed).",
+        "source_to_raw_match": true
+      },
+      {
+        "dataset": "MovieLens ratings",
+        "source_system": 100836,
+        "raw_bronze": 100836,
+        "silver_table": "silver.ml_ratings",
+        "silver": 100836,
+        "raw_to_silver_difference": 0,
+        "explanation": "No change: no repeat (user, movie) ratings and no out-of-range ratings.",
+        "source_to_raw_match": true
+      },
+      {
+        "dataset": "MovieLens tags",
+        "source_system": 3683,
+        "raw_bronze": 3683,
+        "silver_table": "silver.ml_tags",
+        "silver": 3683,
+        "raw_to_silver_difference": 0,
+        "explanation": "No change: no repeat (user, movie, tag) rows after normalizing case/accents.",
+        "source_to_raw_match": true
+      },
+      {
+        "dataset": "MovieLens links",
+        "source_system": 9742,
+        "raw_bronze": 9742,
+        "silver_table": "silver.ml_links",
+        "silver": 9742,
+        "raw_to_silver_difference": 0,
+        "explanation": "No change: 8 links have no tmdbId and 2 share a tmdbId; kept and flagged.",
+        "source_to_raw_match": true
+      },
+      {
+        "dataset": "TMDB movies",
+        "source_system": 9620,
+        "raw_bronze": 9620,
+        "silver_table": "silver.tmdb_movies",
+        "silver": 9620,
+        "raw_to_silver_difference": 0,
+        "explanation": "No change in rows; budget/revenue of 0 (unknown) set to NULL.",
+        "source_to_raw_match": true
+      },
+      {
+        "dataset": "Wikidata films",
+        "source_system": 9660,
+        "raw_bronze": 9660,
+        "silver_table": "silver.wd_films",
+        "silver": 9660,
+        "raw_to_silver_difference": 0,
+        "explanation": "No change in rows; items sharing an IMDb ID are flagged, one marked primary.",
+        "source_to_raw_match": true
+      }
+    ],
+    "silver_child_tables_from_exploded_arrays": {
+      "ml_movie_genres": 22050,
+      "tmdb_genres": 24045,
+      "tmdb_production_countries": 13501,
+      "tmdb_production_companies": 27593,
+      "wd_awards": 5337,
+      "wd_cast": 135109
+    },
+    "gold": {
+      "gold.movie_performance": 9742,
+      "gold.budget_tier_summary": 5,
+      "gold.cast_size_summary": 4,
+      "explanation": "gold.movie_performance keeps every MovieLens movie (9742; same as silver.ml_movies) using left joins, with matched_tmdb / matched_wikidata flags. The summary tables use only movies found in all three sources with a known budget (Q1) or known cast size (Q2), so they hold one row per group."
+    }
+  },
+  "key_checks": [
+    {
+      "table": "gold.movie_performance",
+      "key": "movie_id",
+      "null_values": 0,
+      "duplicated_values": 0,
+      "expect_not_null": true,
+      "expect_unique": true,
+      "passed": true,
+      "note": "Primary key: one row per MovieLens movie."
+    },
+    {
+      "table": "gold.movie_performance",
+      "key": "imdb_id",
+      "null_values": 0,
+      "duplicated_values": 0,
+      "expect_not_null": true,
+      "expect_unique": true,
+      "passed": true,
+      "note": "Join key to Wikidata; every MovieLens link has one."
+    },
+    {
+      "table": "gold.movie_performance",
+      "key": "tmdb_id",
+      "null_values": 8,
+      "duplicated_values": 1,
+      "expect_not_null": false,
+      "expect_unique": false,
+      "passed": true,
+      "note": "Join key to TMDB. 8 NULLs expected (no tmdbId in MovieLens); 1 value shared by 2 movies (flagged)."
+    },
+    {
+      "table": "gold.movie_performance",
+      "key": "wikidata_id",
+      "null_values": 89,
+      "duplicated_values": 0,
+      "expect_not_null": false,
+      "expect_unique": false,
+      "passed": true,
+      "note": "NULL when the movie was not found in Wikidata."
+    },
+    {
+      "table": "gold.budget_tier_summary",
+      "key": "budget_tier",
+      "null_values": 0,
+      "duplicated_values": 0,
+      "expect_not_null": true,
+      "expect_unique": true,
+      "passed": true,
+      "note": "One row per tier."
+    },
+    {
+      "table": "gold.cast_size_summary",
+      "key": "cast_size_bucket",
+      "null_values": 0,
+      "duplicated_values": 0,
+      "expect_not_null": true,
+      "expect_unique": true,
+      "passed": true,
+      "note": "One row per bucket."
+    },
+    {
+      "table": "gold.movie_performance (rows matched in all 3 sources)",
+      "key": "tmdb_id",
+      "null_values": 0,
+      "expect_not_null": true,
+      "passed": true,
+      "note": "Rows used to answer the business questions must have every join key."
+    },
+    {
+      "table": "gold.movie_performance (rows matched in all 3 sources)",
+      "key": "wikidata_id",
+      "null_values": 0,
+      "expect_not_null": true,
+      "passed": true,
+      "note": "Rows used to answer the business questions must have every join key."
+    },
+    {
+      "table": "gold.movie_performance (rows matched in all 3 sources)",
+      "key": "imdb_id",
+      "null_values": 0,
+      "expect_not_null": true,
+      "passed": true,
+      "note": "Rows used to answer the business questions must have every join key."
+    }
+  ]
+}
