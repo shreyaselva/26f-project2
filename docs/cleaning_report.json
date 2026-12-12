@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-12-12T06:08:19+00:00",
+  "tables": {
+    "silver.ml_movies": {
+      "input_rows": 9742,
+      "clean_rows": 9742,
+      "row_means": "one MovieLens movie",
+      "duplicates_removed": 0,
+      "duplicate_titles_flagged": 10
+    },
+    "silver.ml_movie_genres": {
+      "input_rows": 9742,
+      "clean_rows": 22050,
+      "row_means": "one genre of one MovieLens movie"
+    },
+    "silver.ml_ratings": {
+      "input_rows": 100836,
+      "clean_rows": 100836,
+      "row_means": "one rating by one user for one movie",
+      "duplicates_removed": 0,
+      "invalid_ratings_removed": 0
+    },
+    "silver.ml_tags": {
+      "input_rows": 3683,
+      "clean_rows": 3683,
+      "row_means": "one tag one user gave one movie",
+      "duplicates_removed": 0
+    },
+    "silver.ml_links": {
+      "input_rows": 9742,
+      "clean_rows": 9742,
+      "row_means": "the external IDs of one MovieLens movie",
+      "duplicates_removed": 0,
+      "duplicate_tmdb_ids_flagged": 2,
+      "missing_tmdb_id": 8
+    },
+    "silver.tmdb_movies": {
+      "input_rows": 9620,
+      "clean_rows": 9620,
+      "row_means": "one TMDB movie",
+      "duplicates_removed": 0,
+      "zero_budget_set_null": 3175,
+      "zero_revenue_set_null": 2607
+    },
+    "silver.tmdb_genres": {
+      "input_rows": 9620,
+      "clean_rows": 24045,
+      "row_means": "one genre of one TMDB movie"
+    },
+    "silver.tmdb_production_countries": {
+      "input_rows": 9620,
+      "clean_rows": 13501,
+      "row_means": "one production country of one TMDB movie"
+    },
+    "silver.tmdb_production_companies": {
+      "input_rows": 9620,
+      "clean_rows": 27593,
+      "row_means": "one production company of one TMDB movie"
+    },
+    "silver.wd_films": {
+      "input_rows": 9660,
+      "clean_rows": 9660,
+      "row_means": "one Wikidata film item with one IMDb ID",
+      "duplicates_removed": 0,
+      "duplicate_imdb_ids_flagged": 14,
+      "films_with_awards": 2071,
+      "films_with_cast": 8819
+    },
+    "silver.wd_awards": {
+      "input_rows": 9660,
+      "clean_rows": 5337,
+      "row_means": "one award received by one Wikidata film"
+    },
+    "silver.wd_cast": {
+      "input_rows": 9660,
+      "clean_rows": 135109,
+      "row_means": "one cast member of one Wikidata film"
+    }
+  }
+}

@@ -54,6 +54,9 @@ services:
       # Creates the bucket and the Glue database so Spark has somewhere to
       # write. Runs here because the Floci image has no AWS CLI.
       - ./init:/opt/init:ro
+      # Project Spark jobs and report outputs, also usable from Jupyter.
+      - ./jobs:/home/iceberg/jobs
+      - ./docs:/home/iceberg/docs
     command: ["sh", "-c", "/opt/init/01-bootstrap-lake.sh && exec /bin/notebook"]
     environment:
       # 12 digits, so Floci resolves this to account 000000000000 — the value
@@ -114,6 +117,29 @@ services:
       - AWS_REGION=us-east-1
       - AWS_DEFAULT_REGION=us-east-1
       - AWS_ENDPOINT_URL=http://floci:4566
+
+  # Steps 4+: runs the Spark jobs (jobs/run_pipeline.sh) once extract has
+  # finished, then exits. Same image and settings as spark-iceberg.
+  transform:
+    build: spark/
+    container_name: transform
+    networks:
+      lakehouse_net:
+    depends_on:
+      extract:
+        condition: service_completed_successfully
+    volumes:
+      - ./init:/opt/init:ro
+      - ./jobs:/home/iceberg/jobs
+      - ./docs:/home/iceberg/docs
+    command: ["sh", "-c", "/opt/init/01-bootstrap-lake.sh && sh /home/iceberg/jobs/run_pipeline.sh"]
+    environment:
+      - AWS_ACCESS_KEY_ID=000000000000
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://floci:4566
+      - AWS_PAGER=
 
 networks:
   lakehouse_net:
