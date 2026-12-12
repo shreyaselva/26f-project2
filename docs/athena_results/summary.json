@@ -1,0 +1,22 @@
+{
+  "glue_tables": [
+    "budget_tier_summary",
+    "cast_size_summary",
+    "movie_performance"
+  ],
+  "views": [
+    "v_q1_budget_tiers",
+    "v_q1_budget_correlation",
+    "v_q1_top_awarded_films",
+    "v_q2_cast_size_buckets",
+    "v_q2_cast_size_correlation"
+  ],
+  "saved_queries": [
+    "q1_budget_tiers",
+    "q1_budget_correlation",
+    "q1_top_awarded_films",
+    "q2_cast_size_buckets",
+    "q2_cast_size_correlation"
+  ],
+  "failed_queries": []
+}

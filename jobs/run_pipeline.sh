@@ -13,4 +13,7 @@ spark-submit curate.py
 echo "[transform] Step 6: validate"
 spark-submit validate.py
 
+echo "[transform] Step 7: Athena saved queries, views, results"
+python3 serve_athena.py
+
 echo "[transform] done"

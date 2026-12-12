@@ -1,0 +1,5 @@
+cast_size_bucket,movies,avg_cast_size,movies_with_revenue,avg_revenue_usd,median_revenue_usd,avg_num_movielens_ratings,avg_movielens_rating
+1: 1-5,1089,3.2,497,19472811,2155000,2.7,3.572
+2: 6-10,2019,8.2,1379,30170579,10443316,5.1,3.401
+3: 11-20,3710,15.0,3057,64989824,25067959,11.1,3.389
+4: 21+,1929,30.2,1683,140065378,57719093,20.4,3.445
