@@ -1,0 +1,8 @@
+# Bundles the full Spark 3.5 runtime; the Dockerfile points SPARK_HOME at it.
+pyspark==3.5.2
+jupyterlab==4.2.5
+# rest-sigv4 extra supplies the SigV4 signer for the Glue REST catalog.
+# The chapter's original 0.7.1 pin predates this support.
+pyiceberg[pyarrow,duckdb,pandas,rest-sigv4]==0.12.0
+# Python SDK for the emulated AWS APIs (e.g. running Athena queries).
+boto3==1.35.36
