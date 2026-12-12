@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-12-12T03:02:12+00:00",
+  "rds_postgres": {
+    "movielens.movies": 9742,
+    "movielens.ratings": 100836,
+    "movielens.tags": 3683,
+    "movielens.links": 9742
+  },
+  "s3_movies_source": {
+    "tmdb/movies.jsonl": 9620,
+    "wikidata/films.jsonl": 9660
+  },
+  "notes": {
+    "distinct_tmdb_ids_requested": 9733,
+    "tmdb_http_status_counts": {
+      "200": 9620,
+      "404": 113
+    },
+    "distinct_imdb_ids_queried_in_wikidata": 9742
+  }
+}

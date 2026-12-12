@@ -71,5 +71,30 @@ services:
       - 8888:8888    # Jupyter
       - 4040:4040    # Spark driver UI
 
+  # Step 2: creates the source systems and fills them, then exits.
+  #   MovieLens CSVs  -> RDS PostgreSQL `movies-db` (database `movielens`)
+  #   TMDB + Wikidata -> S3 bucket `movies-source` (JSON Lines)
+  # Downloads are cached in ./data/cache (git-ignored), so reruns don't call the APIs again.
+  bootstrap:
+    build: bootstrap/
+    container_name: bootstrap
+    init: true
+    networks:
+      lakehouse_net:
+    depends_on:
+      floci:
+        condition: service_healthy
+    volumes:
+      - ./data:/data
+      - ./docs:/docs
+    environment:
+      - AWS_ACCESS_KEY_ID=000000000000
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://floci:4566
+      # Read from .env in the project folder.
+      - TMDB_API_TOKEN=${TMDB_API_TOKEN:-}
+
 networks:
   lakehouse_net:
