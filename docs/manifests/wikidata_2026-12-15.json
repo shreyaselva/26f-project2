@@ -1,0 +1,24 @@
+{
+  "dataset": "wikidata",
+  "source_system": "Amazon S3 (bucket movies-source, JSON Lines)",
+  "load_date": "2026-12-15",
+  "extract_started_at": "2026-12-15T03:43:17+00:00",
+  "extract_finished_at": "2026-12-15T03:43:17+00:00",
+  "s3_prefix": "s3://lake/raw/wikidata/2026-12-15/",
+  "format": "jsonl (one JSON document per line)",
+  "transformation": "none (byte-for-byte export of the source)",
+  "files": [
+    {
+      "file": "films.jsonl",
+      "s3_key": "s3://lake/raw/wikidata/2026-12-15/films.jsonl",
+      "bytes": 7760328,
+      "sha256": "f7e565fcf0a49783b6a028d0101ecd5441f2eef7996b72ae2c7265a1f33940df",
+      "source_object": "s3://movies-source/wikidata/films.jsonl",
+      "rows": 9660,
+      "baseline_rows": 9660,
+      "matches_baseline": true
+    }
+  ],
+  "total_rows": 9660,
+  "all_counts_match_baseline": true
+}
