@@ -35,7 +35,7 @@ Join keys: tmdb_id = `155`, imdb_id = `tt0468569`
 
 ### 2. Bronze (raw files in S3, unchanged)
 
-`s3a://lake/raw/movielens/2026-12-15/links.csv` (read as text: note the leading zeros):
+`s3a://lake/raw/movielens/2026-12-14/links.csv` (read as text: note the leading zeros):
 
 | movie_id | imdb_id | tmdb_id |
 |---|---|---|
@@ -110,7 +110,7 @@ Join keys: tmdb_id = `278`, imdb_id = `tt0111161`
 
 ### 2. Bronze (raw files in S3, unchanged)
 
-`s3a://lake/raw/movielens/2026-12-15/links.csv` (read as text: note the leading zeros):
+`s3a://lake/raw/movielens/2026-12-14/links.csv` (read as text: note the leading zeros):
 
 | movie_id | imdb_id | tmdb_id |
 |---|---|---|
@@ -181,7 +181,7 @@ _(no row: this record does not exist at this stage)_
 
 ### 2. Bronze (raw files in S3, unchanged)
 
-`s3a://lake/raw/movielens/2026-12-15/links.csv` (read as text: note the leading zeros):
+`s3a://lake/raw/movielens/2026-12-14/links.csv` (read as text: note the leading zeros):
 
 | movie_id | imdb_id | tmdb_id |
 |---|---|---|

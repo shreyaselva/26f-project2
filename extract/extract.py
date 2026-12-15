@@ -21,7 +21,7 @@ import io
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import boto3
@@ -161,7 +161,7 @@ def finish(dataset, prefix, load_date, extracted_at, files, source_system):
 
 
 def main():
-    load_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    load_date = datetime.now(timezone(timedelta(hours=-5))).strftime("%Y-%m-%d")
     ensure_bucket(LAKE_BUCKET)
     baseline = json.loads(s3.get_object(Bucket=SOURCE_BUCKET, Key="_baseline_counts.json")["Body"].read())
 
